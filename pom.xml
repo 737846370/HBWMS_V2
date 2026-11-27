@@ -1,0 +1,48 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>2.7.18</version>
+        <relativePath/>
+    </parent>
+    <groupId>cn.hbwms</groupId>
+    <artifactId>HBWMS_V2</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>HBWMS_V2</name>
+    <description>湖北立库智能仓储管理系统</description>
+    <modules>
+
+        <module>wms-core</module>
+        <module>wms-web</module>
+    </modules>
+    <properties>
+        <java.version>1.8</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <mybatis.version>2.3.2</mybatis.version>
+        <log4j2.version>2.25.3</log4j2.version>
+    </properties>
+    <dependencyManagement>
+        <dependencies>
+            <!-- 全工程统一排除默认 Logback，实际日志实现由 wms-web 的 Log4j2 提供。 -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter</artifactId>
+                <version>2.7.18</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>org.springframework.boot</groupId>
+                        <artifactId>spring-boot-starter-logging</artifactId>
+                    </exclusion>
+                </exclusions>
+            </dependency>
+            <dependency>
+                <groupId>cn.hbwms</groupId>
+                <artifactId>wms-core</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>

@@ -1,0 +1,10 @@
+<form th:fragment="form(creating)" th:action="@{/menus/save}" method="post" th:attr="data-confirm=${creating ? null : '确定保存此菜单的修改？'}">
+<input type="hidden" name="id" th:value="${selected.id}">
+<div class="form-grid">
+<label>名称<input name="name" required maxlength="40" th:value="${selected.name}"></label>
+<label>排序<input name="position" type="number" required th:value="${selected.position}"></label>
+<label>上级目录<select name="parent"><option value="">根节点</option><option th:each="directory : ${directories}" th:value="${directory.id}" th:selected="${directory.id == selected.parent}" th:text="${directory.name}"></option></select></label>
+<label>绑定功能<select name="feature"><option value="">目录</option><option th:each="function : ${features}" th:value="${function.name()}" th:selected="${function.name() == selected.feature}" th:text="${function.title + (function.path == null ? '（操作权限）' : ' · ' + function.path)}"></option></select></label>
+</div>
+<div class="form-actions"><button class="button primary" th:text="${creating ? '新增' : '保存修改'}"></button><a th:if="${creating}" class="button secondary" data-close-access-editor th:href="@{/menus(q=${q},id=${selected.id})}">取消</a></div>
+</form>

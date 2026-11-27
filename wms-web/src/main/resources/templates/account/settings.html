@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme != null ? theme.key : 'grid'}">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<aside th:replace="~{fragments :: sidebar}"></aside>
+<div class="app">
+<header th:replace="~{fragments :: topbar}"></header>
+<main>
+<section class="panel">
+<dl class="details">
+<dt>工程版本</dt><dd>1.0.0</dd>
+<dt>Java 基线</dt><dd>JDK 8</dd>
+<dt>应用框架</dt><dd>Spring Boot 2.7.18</dd>
+<dt>页面架构</dt><dd>Spring MVC + Thymeleaf</dd>
+<dt>数据访问</dt><dd>MyBatis</dd>
+<dt>当前数据库</dt><dd th:text="${environment}"></dd>
+<dt>数据表前缀</dt><dd>HBW2_</dd>
+</dl>
+</section>
+</main></div></body></html>

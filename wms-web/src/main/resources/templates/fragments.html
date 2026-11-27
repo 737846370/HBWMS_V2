@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme != null ? theme.key : 'grid'}"><head th:fragment="head"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${title != null ? title + ' · 湖北立库' : '湖北立库'}">湖北立库</title><link rel="stylesheet" th:href="@{/assets/app.css}"><script defer th:src="@{/assets/app.js}"></script></head><body>
+<aside class="sidebar" th:fragment="sidebar"><nav class="sidebar-menu" aria-label="系统菜单">
+<ul class="sidebar-tree">
+<li th:each="node : ${navigation}"><th:block th:replace="~{fragments :: navigationNode(${node},1)}"></th:block></li>
+</ul>
+</nav>
+</aside>
+<th:block th:fragment="navigationNode(node,level)">
+<a th:if="${node.path != null}" class="sidebar-link" th:href="@{${node.path}}"
+   th:classappend="${'sidebar-level-' + level + (node.matches(active) ? ' selected' : '')}"
+   th:attr="aria-current=${node.matches(active) ? 'page' : null}" th:text="${node.entry.name}"></a>
+<details th:if="${node.path == null}" th:open="${level == 1 or node.matches(active)}">
+  <summary th:classappend="${'sidebar-level-' + level}" th:text="${node.entry.name}"></summary>
+  <ul class="sidebar-tree">
+    <li th:each="child : ${node.children}"><th:block th:replace="~{fragments :: navigationNode(${child},${level + 1})}"></th:block></li>
+  </ul>
+</details>
+</th:block>
+<th:block th:fragment="topbar">
+<header class="topbar"><a class="corporate-brand" th:href="@{/}"><span class="logo-window"><img th:src="@{/assets/state-grid-logo.png}" alt="国家电网 STATE GRID"></span><span class="company-title">国网湖北省电力有限公司营销服务中心（计量中心）<small>智能仓储管理系统</small></span></a><div class="topbar-right">
+<details class="header-account" th:if="${currentUser != null}" data-header-account>
+  <summary>
+    <img class="account-avatar topbar-avatar" th:src="@{/avatars/{username}(username=${currentUser.username})}" alt="">
+    <span th:text="${currentUser.displayName + '（' + currentUser.username + '）'}"></span>
+  </summary>
+  <div class="header-account-actions">
+    <a th:href="@{/password}" th:attr="aria-current=${active == 'password' ? 'page' : null}">修改密码</a>
+    <a th:href="@{/profile/avatar}" th:attr="aria-current=${active == 'profile-avatar' ? 'page' : null}">修改头像</a>
+  </div>
+</details>
+<form th:action="@{/logout}" method="post"><button class="link" type="submit">退出登录</button></form>
+</div></header>
+<nav class="menu-breadcrumb" aria-label="当前位置" th:if="${active != null}">
+  <ol>
+    <li th:if="${active == 'password' or active == 'profile-avatar'}">账号设置</li>
+    <li th:if="${active == 'password'}" aria-current="page">修改密码</li>
+    <li th:if="${active == 'profile-avatar'}" aria-current="page">修改头像</li>
+    <th:block th:each="node : ${navigation}">
+      <th:block th:replace="~{fragments :: breadcrumbNode(${node})}"></th:block>
+    </th:block>
+  </ol>
+</nav>
+</th:block>
+<th:block th:fragment="breadcrumbNode(node)">
+  <th:block th:if="${node.matches(active)}">
+    <li th:attr="aria-current=${node.path != null ? 'page' : null}" th:text="${node.entry.name}"></li>
+    <th:block th:each="child : ${node.children}">
+      <th:block th:replace="~{fragments :: breadcrumbNode(${child})}"></th:block>
+    </th:block>
+  </th:block>
+</th:block>
+<div th:fragment="alerts"><div th:if="${success}" class="alert success" role="status" th:text="${success}"></div></div>
+<div class="pagination" th:fragment="pager(path)"><span>共 <b th:text="${page.total}">0</b> 条 · 第 <b th:text="${page.number}">1</b> / <b th:text="${page.pages}">1</b> 页</span><div><a class="button secondary small" th:if="${page.number > 1}" th:href="@{${path}(page=${page.number - 1},q=${q},status=${status})}">上一页</a><a class="button secondary small" th:if="${page.number < page.pages}" th:href="@{${path}(page=${page.number + 1},q=${q},status=${status})}">下一页</a></div></div>
+</body></html>

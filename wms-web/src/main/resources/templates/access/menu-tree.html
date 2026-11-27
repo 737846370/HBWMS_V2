@@ -1,0 +1,15 @@
+<th:block th:fragment="treeNode(node,level)">
+<details th:if="${!node.children.isEmpty()}" th:open="${level == 1 or !#strings.isEmpty(#strings.trim(q)) or node.containsId(selected.id)}">
+<summary> <span class="menu-tree-row" th:replace="~{access/menu-tree :: nodeRow(${node})}"></span></summary>
+<ul class="menu-admin-tree">
+<li th:each="child : ${node.children}"><th:block th:replace="~{access/menu-tree :: treeNode(${child},${level + 1})}"></th:block></li>
+</ul>
+</details>
+<div th:if="${node.children.isEmpty()}" class="menu-tree-leaf"><span th:replace="~{access/menu-tree :: nodeRow(${node})}"></span></div>
+</th:block>
+<span th:fragment="nodeRow(node)" class="menu-tree-row"
+      th:classappend="${selected.id == node.entry.id} ? 'selected'"
+      th:attr="data-menu-node=${node.entry.id},data-menu-name=${node.entry.name}">
+<a th:href="@{/menus(id=${node.entry.id},q=${q})}" th:attr="aria-current=${selected.id == node.entry.id ? 'true' : null}" th:text="${node.entry.name}"></a>
+<small th:text="${node.entry.feature == null ? '目录' : (node.path == null ? '操作权限' : '页面')}"></small>
+</span>

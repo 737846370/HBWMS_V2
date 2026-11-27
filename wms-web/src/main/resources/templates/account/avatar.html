@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme.key}">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<aside th:replace="~{fragments :: sidebar}"></aside>
+<div class="app">
+<header th:replace="~{fragments :: topbar}"></header>
+<main>
+<div th:replace="~{fragments :: alerts}"></div>
+<section class="panel form-panel narrow" aria-label="修改头像">
+<form th:action="@{/profile/avatar}" method="post" enctype="multipart/form-data" data-confirm="确定保存新头像？">
+<th:block th:replace="~{access/user-avatar :: picker(${currentUser.username})}"></th:block>
+<div class="form-actions"><button class="button primary">保存头像</button></div>
+</form>
+<form th:action="@{/profile/avatar/reset}" method="post" data-confirm="确定恢复默认头像？">
+<button class="link">恢复默认头像</button>
+</form>
+</section>
+<th:block th:replace="~{access/dialog :: confirmation}"></th:block>
+</main>
+</div>
+</body>
+</html>

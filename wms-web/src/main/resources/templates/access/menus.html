@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme != null ? theme.key : 'grid'}">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<aside th:replace="~{fragments :: sidebar}"></aside>
+<div class="app">
+<header th:replace="~{fragments :: topbar}"></header>
+<main>
+<div th:replace="~{fragments :: alerts}"></div>
+<section class="panel">
+<div class="toolbar access-toolbar">
+<div class="access-actions">
+<a data-open-access-editor class="button primary" th:href="@{/menus(mode='new',q=${q})}">新增</a>
+<form th:if="${!selected.id.isEmpty()}" th:action="@{/menus/delete}" method="post" data-confirm="确定删除选中的记录？" data-confirm-danger>
+<input type="hidden" name="id" th:value="${selected.id}"><button class="button danger">删除</button>
+</form>
+<button class="button danger" type="button" th:unless="${!selected.id.isEmpty()}" disabled>删除</button>
+</div>
+<form class="search" th:action="@{/menus}" method="get">
+<input type="search" name="q" th:value="${q}" maxlength="80" aria-label="查询关键字" placeholder="搜索菜单、层级或功能">
+<button class="button secondary">查询</button>
+<a th:href="@{/menus}">重置</a>
+</form>
+</div>
+<div class="menu-management-layout">
+<section class="menu-tree-pane" aria-label="菜单节点">
+<div aria-label="菜单树">
+<p class="empty" th:if="${tree.isEmpty()}">未找到匹配的菜单。</p>
+<ul th:unless="${tree.isEmpty()}" class="menu-admin-tree">
+<li th:each="node : ${tree}">
+<th:block th:replace="~{access/menu-tree :: treeNode(${node},1)}"></th:block>
+</li>
+</ul>
+</div>
+</section>
+<section class="menu-edit-pane" aria-label="修改菜单">
+<p class="hint" th:if="${selected.id.isEmpty()}">选择左侧节点后可直接修改。</p>
+<th:block th:unless="${selected.id.isEmpty()}">
+<th:block th:replace="~{access/menu-editor :: form(false)}"></th:block>
+</th:block>
+</section>
+</div>
+</section>
+<dialog open class="panel form-panel access-editor" aria-labelledby="access-editor-title" th:if="${mode == 'new'}">
+<h2 id="access-editor-title">新增节点</h2>
+<th:block th:replace="~{access/menu-editor :: form(true)}"></th:block>
+</dialog>
+<form id="menu-node-actions" class="menu-node-actions" data-confirm data-confirm-danger th:action="@{/menus/delete}" method="post" hidden>
+<input type="hidden" name="id"><button class="button danger small" type="submit">删除节点</button>
+</form>
+<th:block th:replace="~{access/dialog :: confirmation}"></th:block>
+</main></div>
+</body></html>

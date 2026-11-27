@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme != null ? theme.key : 'grid'}">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<aside th:replace="~{fragments :: sidebar}"></aside>
+<div class="app">
+<header th:replace="~{fragments :: topbar}"></header>
+<main>
+<div th:replace="~{fragments :: alerts}"></div>
+<section class="panel">
+<div class="toolbar access-toolbar">
+<div class="access-actions">
+<a data-open-access-editor class="button primary" th:href="@{/roles(mode='new',q=${q})}">新增</a>
+<a data-open-access-editor class="button secondary" th:if="${roleName != null}" th:href="@{/roles(mode='edit',code=${code},q=${q})}">修改</a>
+<button class="button secondary" type="button" th:unless="${roleName != null}" disabled>修改</button>
+<form th:if="${roleName != null and code != 'ADMIN' and code != 'OPERATOR' and code != 'VIEWER'}" th:action="@{/roles/delete}" method="post" data-confirm="确定删除选中的记录？" data-confirm-danger>
+<input type="hidden" name="code" th:value="${code}"><button class="button danger">删除</button>
+</form>
+<button class="button danger" type="button" th:unless="${roleName != null and code != 'ADMIN' and code != 'OPERATOR' and code != 'VIEWER'}" disabled>删除</button>
+</div>
+<form class="search" th:action="@{/roles}" method="get">
+<input type="search" name="q" th:value="${q}" maxlength="80" aria-label="查询关键字" placeholder="搜索角色名称或编码">
+<button class="button secondary">查询</button>
+<a th:href="@{/roles}">重置</a>
+</form>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>角色名称</th><th>角色编码</th><th>类型</th></tr></thead>
+<tbody>
+<tr th:each="role : ${roles}" th:classappend="${code == role.key} ? 'access-selected'">
+<td><a th:href="@{/roles(code=${role.key},q=${q})}" th:text="${role.value}"></a></td>
+<td th:text="${role.key}"></td>
+<td th:text="${role.key == 'ADMIN' or role.key == 'OPERATOR' or role.key == 'VIEWER' ? '内置角色' : '自定义角色'}"></td>
+</tr>
+<tr th:if="${roles.isEmpty()}"><td colspan="3" class="empty">未找到匹配的角色。</td></tr>
+</tbody>
+</table></div>
+</section>
+<dialog open class="panel form-panel access-editor" aria-labelledby="access-editor-title" th:if="${mode == 'new' or (mode == 'edit' and roleName != null)}">
+<h2 id="access-editor-title" th:text="${mode == 'new' ? '新增角色' : '修改角色'}"></h2>
+<form th:action="@{/roles/save}" method="post" th:attr="data-confirm=${mode == 'edit' ? '确定保存此角色的修改？' : null}">
+<input type="hidden" name="newRecord" th:value="${mode == 'new'}">
+<div class="form-grid">
+<label>角色编码<input name="code" required pattern="[A-Z][A-Z0-9_]{0,19}" maxlength="20" th:value="${code}" th:readonly="${mode == 'edit'}"></label>
+<label>角色名称<input name="name" required maxlength="40" th:value="${roleName}"></label>
+</div>
+<fieldset class="access-fieldset"><legend>允许访问的菜单和操作</legend>
+<div class="access-checklist">
+<label th:each="entry : ${entries}"><input type="checkbox" name="menus" th:value="${entry.id}" th:checked="${grants.contains(entry.id)}"><span th:text="${entry.name}"></span></label>
+</div></fieldset>
+<div class="form-actions"><button class="button primary">保存角色</button><a class="button secondary" data-close-access-editor th:href="@{/roles(q=${q},code=${code})}">取消</a></div>
+</form>
+</dialog>
+<th:block th:replace="~{access/dialog :: confirmation}"></th:block>
+</main></div></body></html>

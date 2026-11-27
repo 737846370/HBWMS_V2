@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme != null ? theme.key : 'grid'}">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<aside th:replace="~{fragments :: sidebar}"></aside>
+<div class="app">
+<header th:replace="~{fragments :: topbar}"></header>
+<main>
+<div th:replace="~{fragments :: alerts}"></div>
+<section class="panel">
+<div class="toolbar access-toolbar">
+<div class="access-actions">
+<a data-open-access-editor class="button primary" th:href="@{/users(mode='new',q=${q})}">新增</a>
+<a data-open-access-editor class="button secondary" th:if="${selectedUser != null}" th:href="@{/users(mode='edit',username=${selectedUser.username},q=${q})}">修改</a>
+<button class="button secondary" type="button" th:unless="${selectedUser != null}" disabled>修改</button>
+<form th:if="${selectedUser != null and selectedUser.username != 'admin' and selectedUser.username != currentUser.username}" th:action="@{/users/delete}" method="post" data-confirm="确定删除选中的记录？" data-confirm-danger>
+<input type="hidden" name="username" th:value="${selectedUser.username}"><button class="button danger">删除</button>
+</form>
+<button class="button danger" type="button" th:unless="${selectedUser != null and selectedUser.username != 'admin' and selectedUser.username != currentUser.username}" disabled>删除</button>
+</div>
+<form class="search" th:action="@{/users}" method="get">
+<input type="search" name="q" th:value="${q}" maxlength="80" aria-label="查询关键字" placeholder="搜索账号或显示名称">
+<button class="button secondary">查询</button>
+<a th:href="@{/users}">重置</a>
+</form>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>用户</th><th>角色</th><th>状态</th><th>创建时间</th></tr></thead>
+<tbody>
+<tr th:each="row : ${users}" th:classappend="${selectedUser != null and selectedUser.username == row.username} ? 'access-selected'">
+<td><a class="account-identity" th:href="@{/users(username=${row.username},q=${q})}">
+<img class="account-avatar" th:src="@{/avatars/{username}(username=${row.username})}" alt="">
+<span><strong th:text="${row.displayName}"></strong><br><small th:text="${row.username}"></small></span></a></td>
+<td><span class="access-role" th:each="code : ${assignments[row.username]}" th:text="${roles[code]}"></span></td>
+<td th:text="${row.enabled == 1 ? '启用' : '停用'}"></td>
+<td th:text="${#dates.format(row.createdAt,'yyyy-MM-dd HH:mm:ss')}"></td>
+</tr>
+<tr th:if="${users.isEmpty()}"><td colspan="4" class="empty">未找到匹配的用户。</td></tr>
+</tbody>
+</table></div>
+</section>
+<dialog open class="panel form-panel access-editor" aria-labelledby="access-editor-title" th:if="${mode == 'new'}">
+<h2 id="access-editor-title">新增用户</h2>
+<form th:action="@{/users/create}" method="post" enctype="multipart/form-data">
+<div class="form-grid">
+<label>用户名<input name="username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}"></label>
+<label>显示名称<input name="displayName" maxlength="40" required></label>
+<label>初始密码<input name="password" type="password" minlength="10" maxlength="72" autocomplete="new-password" required></label>
+<label>初始角色<select name="role"><option th:each="role : ${roles}" th:value="${role.key}" th:text="${role.value}" th:selected="${role.key == 'VIEWER'}"></option></select></label>
+</div>
+<th:block th:replace="~{access/user-avatar :: picker(null)}"></th:block>
+<div class="form-actions"><button class="button primary">创建用户</button><a class="button secondary" data-close-access-editor th:href="@{/users(q=${q})}">取消</a></div>
+</form>
+</dialog>
+<dialog open class="panel form-panel access-editor" aria-labelledby="access-editor-title" th:if="${mode == 'edit' and selectedUser != null}">
+<h2 id="access-editor-title">修改用户</h2>
+<form th:action="@{/users/update}" method="post" enctype="multipart/form-data" data-confirm="确定保存此用户的修改？">
+<input type="hidden" name="username" th:value="${selectedUser.username}">
+<div class="form-grid">
+<label>用户名<input th:value="${selectedUser.username}" readonly></label>
+<label>显示名称<input name="displayName" maxlength="40" required th:value="${selectedUser.displayName}"></label>
+</div>
+<fieldset class="access-fieldset"><legend>角色</legend>
+<div class="access-checklist">
+<label th:each="role : ${roles}"><input type="checkbox" name="roles" th:value="${role.key}" th:checked="${selectedRoles.contains(role.key)}"><span th:text="${role.value}"></span></label>
+</div></fieldset>
+<th:block th:replace="~{access/user-avatar :: picker(${selectedUser.username})}"></th:block>
+<div class="form-actions"><button class="button primary">保存修改</button><a class="button secondary" data-close-access-editor th:href="@{/users(q=${q},username=${selectedUser.username})}">取消</a></div>
+</form>
+<h2 id="access-editor-title">头像</h2>
+<form class="avatar-upload" th:action="@{/users/{username}/avatar(username=${selectedUser.username})}" method="post" enctype="multipart/form-data" data-confirm="确定保存新头像？">
+<input name="image" type="file" required accept="image/png,image/jpeg" aria-label="选择 PNG 或 JPEG 头像">
+<button class="button secondary">上传头像</button>
+</form>
+<form th:action="@{/users/{username}/avatar/reset(username=${selectedUser.username})}" method="post" data-confirm="确定恢复默认头像？"><button class="link">恢复默认</button></form>
+</dialog>
+<th:block th:replace="~{access/dialog :: confirmation}"></th:block>
+</main></div></body></html>

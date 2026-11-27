@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    driver-class-name: oracle.jdbc.OracleDriver
+    # 默认 ORCL 是 SID；服务名方式请设置 jdbc:oracle:thin:@//localhost:1521/ORCL
+    url: ${DB_URL:jdbc:oracle:thin:@localhost:1521:ORCL}
+    username: ${DB_USERNAME:HBWMS}
+    password: ${DB_PASSWORD:hbwms}
+app:
+  environment-label: Oracle 11g

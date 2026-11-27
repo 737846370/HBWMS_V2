@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme.key}">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<aside th:replace="~{fragments :: sidebar}"></aside>
+<div class="app">
+<header th:replace="~{fragments :: topbar}"></header>
+<main>
+<div th:replace="~{fragments :: alerts}"></div>
+<form class="panel theme-panel" th:action="@{/themes/save}" method="post" data-theme-form>
+<fieldset>
+<legend>框架主题</legend>
+<div class="theme-grid">
+<label class="theme-choice" th:each="option : ${themeOptions}" th:attr="data-palette=${option.key}">
+<input type="radio" name="themeKey" th:value="${option.key}" th:checked="${option == theme}" required>
+<span class="theme-swatch" aria-hidden="true">
+<span class="theme-swatch-header"></span><span class="theme-swatch-sidebar"></span>
+<span class="theme-swatch-content"><span></span><span></span><span></span></span>
+</span>
+<strong th:text="${option.label}"></strong>
+<small th:text="${option.description}"></small>
+</label>
+</div>
+</fieldset>
+<div class="form-actions">
+<button type="button" class="button secondary" data-theme-reset>取消预览</button>
+<button class="button primary">应用主题</button>
+</div>
+</form>
+</main>
+</div>
+</body>
+</html>

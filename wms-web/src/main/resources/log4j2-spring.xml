@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+  <Properties>
+    <Property name="LOG_DIR">${sys:LOG_PATH:-logs/oracle}</Property>
+    <Property name="PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS}{Asia/Shanghai} %-5level [%t] [trace=%X{traceId}] %c{1.} - %msg%n%throwable</Property>
+  </Properties>
+  <Appenders>
+    <Console name="Console" target="SYSTEM_OUT"><PatternLayout pattern="${PATTERN}" charset="UTF-8"/></Console>
+    <RollingFile name="Application" filePattern="${LOG_DIR}/application-%d{yyyy-MM-dd}{Asia/Shanghai}-%i.log">
+      <PatternLayout pattern="${PATTERN}" charset="UTF-8"/>
+      <Policies><TimeBasedTriggeringPolicy interval="1" modulate="true"/><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+      <DirectWriteRolloverStrategy maxFiles="1000">
+        <Delete basePath="${LOG_DIR}" maxDepth="1"><IfFileName glob="application-*.log"/><IfLastModified age="30d"/></Delete>
+      </DirectWriteRolloverStrategy>
+    </RollingFile>
+    <RollingFile name="Error" filePattern="${LOG_DIR}/error-%d{yyyy-MM-dd}{Asia/Shanghai}-%i.log">
+      <ThresholdFilter level="ERROR" onMatch="ACCEPT" onMismatch="DENY"/><PatternLayout pattern="${PATTERN}" charset="UTF-8"/>
+      <Policies><TimeBasedTriggeringPolicy interval="1" modulate="true"/><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+      <DirectWriteRolloverStrategy maxFiles="1000">
+        <Delete basePath="${LOG_DIR}" maxDepth="1"><IfFileName glob="error-*.log"/><IfLastModified age="30d"/></Delete>
+      </DirectWriteRolloverStrategy>
+    </RollingFile>
+    <RollingFile name="Security" filePattern="${LOG_DIR}/security-%d{yyyy-MM-dd}{Asia/Shanghai}-%i.log">
+      <PatternLayout pattern="${PATTERN}" charset="UTF-8"/>
+      <Policies><TimeBasedTriggeringPolicy interval="1" modulate="true"/><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+      <DirectWriteRolloverStrategy maxFiles="1000">
+        <Delete basePath="${LOG_DIR}" maxDepth="1"><IfFileName glob="security-*.log"/><IfLastModified age="30d"/></Delete>
+      </DirectWriteRolloverStrategy>
+    </RollingFile>
+    <RollingFile name="Request" filePattern="${LOG_DIR}/request-%d{yyyy-MM-dd}{Asia/Shanghai}-%i.log">
+      <PatternLayout pattern="${PATTERN}" charset="UTF-8"/>
+      <Policies><TimeBasedTriggeringPolicy interval="1" modulate="true"/><SizeBasedTriggeringPolicy size="20 MB"/></Policies>
+      <DirectWriteRolloverStrategy maxFiles="1000">
+        <Delete basePath="${LOG_DIR}" maxDepth="1"><IfFileName glob="request-*.log"/><IfLastModified age="30d"/></Delete>
+      </DirectWriteRolloverStrategy>
+    </RollingFile>
+  </Appenders>
+  <Loggers>
+    <Logger name="HBWMS_SECURITY" level="info" additivity="true"><AppenderRef ref="Security"/></Logger>
+    <Logger name="HBWMS_REQUEST" level="info" additivity="false"><AppenderRef ref="Request"/><AppenderRef ref="Console"/><AppenderRef ref="Error"/></Logger>
+    <Logger name="cn.hbwms" level="info"/>
+    <Root level="info"><AppenderRef ref="Console"/><AppenderRef ref="Application"/><AppenderRef ref="Error"/></Root>
+  </Loggers>
+</Configuration>

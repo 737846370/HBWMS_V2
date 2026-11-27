@@ -1,0 +1,6 @@
+<div class="access-avatar-field" th:fragment="picker(username)">
+  <img class="account-avatar" data-avatar-preview
+       th:src="${username == null} ? @{/assets/access/default-avatar.png} : @{/avatars/{username}(username=${username})}"
+       width="64" height="64" alt="头像预览">
+  <label>头像<input type="file" name="image" accept="image/png,image/jpeg" data-avatar-input></label>
+</div>

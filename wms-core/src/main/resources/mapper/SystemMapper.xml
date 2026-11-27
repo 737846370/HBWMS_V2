@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.hbwms.core.account.SystemMapper">
+<select id="user" resultType="UserAccount">SELECT * FROM HBW2_USER WHERE username=#{username}</select>
+<select id="users" resultType="UserAccount">SELECT id,username,display_name,role,enabled,created_at FROM HBW2_USER ORDER BY created_at,username</select>
+<insert id="insertUser">INSERT INTO HBW2_USER(id,username,display_name,password_hash,role,enabled,created_at) VALUES(#{id},#{username},#{displayName},#{passwordHash},#{role},1,CURRENT_TIMESTAMP)</insert>
+<update id="password">UPDATE HBW2_USER SET password_hash=#{hash} WHERE username=#{username}</update>
+<insert id="audit">INSERT INTO HBW2_AUDIT(id,actor,action,reference,detail,created_at) VALUES(#{id},#{actor},#{action},#{reference,jdbcType=VARCHAR},#{detail,jdbcType=VARCHAR},CURRENT_TIMESTAMP)</insert>
+<select id="audits" resultType="Audit">SELECT * FROM (SELECT inner_q.*, ROWNUM rn FROM (SELECT * FROM HBW2_AUDIT ORDER BY created_at DESC,id) inner_q WHERE ROWNUM &lt;= #{end}) WHERE rn &gt; #{start}</select>
+<select id="auditCount" resultType="long">SELECT COUNT(*) FROM HBW2_AUDIT</select>
+
+</mapper>

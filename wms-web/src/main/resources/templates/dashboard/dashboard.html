@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme != null ? theme.key : 'grid'}">
+<head th:replace="~{fragments :: head}"></head>
+<body>
+<aside th:replace="~{fragments :: sidebar}"></aside>
+<div class="app">
+<header th:replace="~{fragments :: topbar}"></header>
+<main>
+<div th:replace="~{fragments :: alerts}"></div>
+<section class="panel dashboard-links" aria-label="快捷入口" th:if="${permissions.?[name() != 'DASHBOARD'].size() > 0}">
+<th:block th:each="feature : ${permissions}">
+<a class="button secondary" th:unless="${feature.name() == 'DASHBOARD'}" th:href="@{${feature.path}}" th:text="${feature.title}"></a>
+</th:block>
+</section>
+</main></div></body></html>
